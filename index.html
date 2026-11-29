@@ -319,6 +319,8 @@
   .suggest .f{margin-bottom:18px}
   .suggest input[type=text],.suggest textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fffefa;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;outline:none;transition:border-color .2s,box-shadow .2s;direction:rtl}
   .suggest textarea{min-height:140px;resize:vertical;line-height:1.8}
+  .suggest input[type=file]{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#fffefa;border:1.5px dashed var(--line);border-radius:16px;padding:12px 16px;outline:none;transition:border-color .2s,box-shadow .2s;direction:rtl;cursor:pointer}
+  .suggest .img-extra{margin-top:10px}
   .suggest input:focus,.suggest textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,164,92,.18)}
   .suggest .opt{color:var(--muted);font-weight:300;font-size:13px}
   .suggest .btn{width:100%;justify-content:center}
@@ -528,13 +530,14 @@
       <p>عندك فكرة أو ملاحظة تخلي سَبِّح أحسن؟ قولها لنا.</p>
     </div>
     <div class="suggest reveal">
-      <form id="sugForm" method="POST" action="https://formsubmit.co/malekwaleedd3@gmail.com" accept-charset="UTF-8" novalidate>
+      <form id="sugForm" method="POST" action="https://formsubmit.co/malekwaleedd3@gmail.com" accept-charset="UTF-8" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="_subject" value="اقتراح جديد على موقع سَبِّح">
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_next" value="https://sabbih-app.github.io/?sent=1#suggest">
         <div class="f"><label for="sugMsg">اقتراحك أو ملاحظتك</label><textarea id="sugMsg" name="message" maxlength="2000" placeholder="اكتب هنا..." required></textarea></div>
         <div class="f"><label for="sugName">اسمك <span class="opt">(اختياري)</span></label><input type="text" id="sugName" name="name" maxlength="80" placeholder="لو عايز نذكر اسمك"></div>
+        <div class="f"><label for="sugImg1">صور توضّح الفكرة <span class="opt">(اختياري — لحد 3 صور، 10 ميجا كحد أقصى)</span></label><input type="file" id="sugImg1" name="attachment1" accept="image/*"><input type="file" id="sugImg2" name="attachment2" accept="image/*" class="img-extra"><input type="file" id="sugImg3" name="attachment3" accept="image/*" class="img-extra"></div>
         <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn" type="submit" id="sugBtn">إرسال الاقتراح</button>
         <div class="err" id="sugErr"></div>
@@ -647,10 +650,21 @@
   (function(){
     var f=document.getElementById("sugForm"); if(!f) return;
     var btn=document.getElementById("sugBtn"), err=document.getElementById("sugErr"), ok=document.getElementById("sugOk");
+    var i2=document.getElementById("sugImg2"), i3=document.getElementById("sugImg3");
+    if(i2&&i3){ i2.style.display="none"; i3.style.display="none";
+      document.getElementById("sugImg1").addEventListener("change",function(){ if(this.files.length) i2.style.display="block"; });
+      i2.addEventListener("change",function(){ if(this.files.length) i3.style.display="block"; }); }
     if(/[?&]sent=1/.test(location.search)){ f.style.display="none"; ok.style.display="block"; }
     f.addEventListener("submit",function(e){
       err.style.display="none";
       if(f.message.value.trim().length<3){ e.preventDefault(); err.textContent="اكتب اقتراحك الأول."; err.style.display="block"; return; }
+      var total=0, nfiles=0;
+      for(var k=1;k<=3;k++){ var inp=document.getElementById("sugImg"+k);
+        if(inp && inp.files.length){ nfiles++;
+          var fl=inp.files[0];
+          if(fl.type.indexOf("image/")!==0){ e.preventDefault(); err.textContent="المرفقات لازم تكون صور بس."; err.style.display="block"; return; }
+          total+=fl.size; } }
+      if(total>10*1024*1024){ e.preventDefault(); err.textContent="مجموع الصور أكبر من 10 ميجا. صغّر الصور أو شيل بعضها."; err.style.display="block"; return; }
       if(f._honey.value){ e.preventDefault(); f.style.display="none"; ok.style.display="block"; return; }
       btn.disabled=true; btn.textContent="جاري الإرسال...";
     });
@@ -658,4 +672,4 @@
 </script>
 
 </body>
-</html>
+  </html>
